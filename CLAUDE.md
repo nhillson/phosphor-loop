@@ -253,7 +253,9 @@ file don't rebuild the app.
    picture as stone blocks at different heights: `prep` averages it into squares a quarter of a big block, `cells` (ping-ponged, so a block
    keeps its size a little longer and doesn't flicker) picks big / half / quarter by the brightness spread (`blkDetail`), `render` walks each
    pixel's line of sight (tilt + lean from the middle, `blkView`) to the first stone face, shades it from the top left with shadows
-   (`blkShadow`) and chipped bevels / grain (`blkRough`). Switches: Grey stone, Dark parts stick out, Music moves them (`brushMus`: level
+   (`blkShadow`). **Natural stone** (Nick: not uniform or perfect; all scaled by `blkRough`, 70 to start with): the grid is bent (`bend`) so joints
+   wander, some stones are split at random (`uRand` in cells), each stone (`ids`) is a rounded box smaller by a different amount per side, nudged,
+   turned, with chipped edges, its own thickness, tilt, dome, lumps and pits, and its own shade, warm/cool tint, grain, flecks and veins. Switches: Grey stone, Dark parts stick out, Music moves them (`brushMus`: level
    lifts, hits jolt). Neutral turns it off. Check with `--shot "Stone blocks"` and `--shot "Block city"`.
 5. **Only test what the change touches.** A wording change needs only the safety check.
 6. **Don't wait for the site to go live.** Say "live in about a minute". If confirmation is really needed,
