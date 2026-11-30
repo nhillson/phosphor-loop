@@ -39,6 +39,7 @@ FILES = {
     'js/pointcloud.js': 'application/javascript',
     'js/brushes.js': 'application/javascript',
     'js/fractalwrap.js': 'application/javascript',
+    'js/blocks.js': 'application/javascript',
     'js/chaos.js': 'application/javascript',
     'js/machinery.js': 'application/javascript',
     'js/app.js': 'application/javascript',

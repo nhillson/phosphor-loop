@@ -1864,6 +1864,58 @@
         <div class="dev-actions"><button class="btn small" id="brushRestart">Start afresh</button><button class="btn small" id="brushReset">Back to normal</button></div>
       </section>
 
+      <section class="group" id="blkGroup" aria-labelledby="h-blk">
+        <h2 id="h-blk">Blocks</h2>
+        <p class="hint">Builds the finished picture out of chunky stone blocks at different heights, like ASCII art made of bricks: bright parts stand out, dark parts sink back, and busy parts split into smaller blocks.</p>
+        <div class="ctl">
+          <div class="ctl-head"><label for="blkAmt" title="How much of the picture is made of blocks">Blocks over the picture</label><output id="blkAmtOut" for="blkAmt"></output></div>
+          <input type="range" id="blkAmt" min="0" max="100" step="1" value="0">
+          <div class="ends"><span>Off</span><span>All blocks</span></div>
+        </div>
+        <div class="ctl">
+          <span class="lbl">Recipes</span>
+          <div class="chips" id="blkRecipes"></div>
+        </div>
+        <div class="ctl">
+          <div class="chips">
+            <button class="chip" id="blkGrey" aria-pressed="false" title="Plain grey stone, lighter where the picture is bright, instead of the picture's own colors"><span class="led"></span>Grey stone</button>
+            <button class="chip" id="blkInvert" aria-pressed="false" title="Dark parts stand out and bright parts sink back, like a carving"><span class="led"></span>Dark parts stick out</button>
+            <button class="chip" id="blkMusic" aria-pressed="true" title="The music lifts the blocks, and each hit jolts some of them up (for loops that react to sound)"><span class="led"></span>Music moves them</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="blkSize" title="How big the biggest blocks are">Block size</label><output id="blkSizeOut" for="blkSize"></output></div>
+          <input type="range" id="blkSize" min="0" max="100" step="1" value="35">
+          <div class="ends"><span>Small</span><span>Big</span></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="blkDetail" title="Where the picture is busy (a face, an edge), blocks split into halves and quarters">Detail</label><output id="blkDetailOut" for="blkDetail"></output></div>
+          <input type="range" id="blkDetail" min="0" max="100" step="1" value="55">
+          <div class="ends"><span>All one size</span><span>Lots of small ones</span></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="blkDepth" title="How far the bright blocks stand out from the dark ones">Height</label><output id="blkDepthOut" for="blkDepth"></output></div>
+          <input type="range" id="blkDepth" min="0" max="100" step="1" value="60">
+          <div class="ends"><span>Flat</span><span>Towers</span></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="blkView" title="0 looks straight down; higher looks at an angle, so the tall blocks lean outwards and show their sides">Viewpoint</label><output id="blkViewOut" for="blkView"></output></div>
+          <input type="range" id="blkView" min="0" max="100" step="1" value="25">
+          <div class="ends"><span>Straight down</span><span>Leaning</span></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="blkShadow" title="Light from the top left; higher means a lower sun and longer shadows">Shadows</label><output id="blkShadowOut" for="blkShadow"></output></div>
+          <input type="range" id="blkShadow" min="0" max="100" step="1" value="55">
+          <div class="ends"><span>None</span><span>Long</span></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="blkRough" title="How rough the stone is: chipped edges, uneven tops, grainy surface, blocks shifting slightly">Rough stone</label><output id="blkRoughOut" for="blkRough"></output></div>
+          <input type="range" id="blkRough" min="0" max="100" step="1" value="55">
+          <div class="ends"><span>Clean cut</span><span>Rubble</span></div>
+        </div>
+        <div class="dev-actions"><button class="btn small" id="blkReset">Back to normal</button></div>
+      </section>
+
       <section class="group" id="fwGroup" aria-labelledby="h-fw">
         <h2 id="h-fw">Fractal wrap</h2>
         <p class="hint">Wraps pictures round a fractal, band inside band, after Ivan Freyman’s FractalWrapper (bryceguy72, FreymanArt.com). Amount does it over the whole finished picture; the Fractal wrap input does it to one loop’s input. Both use the settings here.</p>
@@ -2524,6 +2576,7 @@
 <script src="js/pointcloud.js"></script>
 <script src="js/brushes.js"></script>
 <script src="js/fractalwrap.js"></script>
+<script src="js/blocks.js"></script>
 <script src="js/chaos.js"></script>
 <script src="js/machinery.js"></script>
 <script src="js/shaders.js"></script>

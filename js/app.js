@@ -2733,6 +2733,7 @@ function neutral() {
   setCloud({ ...cloud, cAmt: 0 });
   setBrush({ ...brush, bAmt: 0 });
   setFw({ ...fwrap, fwAmt: 0 });
+  setBlk({ ...blocks, blkAmt: 0 });
   stackSetAll([]);
   [cam, scr, pho, ...Object.values(vids)].forEach((x) => { x.hold = false; });
   $$('.hold-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
@@ -2785,6 +2786,7 @@ function neutralLoop(k) {
   setCloud({ ...cloud, cAmt: 0 });
   setBrush({ ...brush, bAmt: 0 });
   setFw({ ...fwrap, fwAmt: 0 });
+  setBlk({ ...blocks, blkAmt: 0 });
   stackSetAll([]);
   stackRender(true);
   // Nothing fed into this loop from the others
@@ -9539,6 +9541,18 @@ const RECIPES = [
     sw: 'radial-gradient(circle,#000 0 10%,#ff5fc8 14%,#3bd1ff 22%,#8b1ab8 30%,#ffd27a 38%,#05030c 60%)',
     patch: { A: { in1: 'shape', form: 3, size: 70, zoom: 10, spin: 6, trails: 85, color: 10, blur: 0 } },
     fwrap: { ...window.PhosphorFractalWrap.RECIPES.Endless, fwAmt: 100 } },
+  { name: 'Stone blocks', after: 'Blocks is in the Effect stack under Whole picture. Try its recipes, switch off Grey stone for the picture’s own colors, or lower Detail for bigger blocks.',
+    text: 'The picture built out of rough grey stone blocks standing at different heights, the bright parts reaching out of the wall, every block casting a shadow.',
+    how: 'PICTURE · BLOCKS: STONE RELIEF',
+    sw: 'repeating-linear-gradient(90deg,#2b2b2b 0 2px,#9a9a9a 2px 12px),repeating-linear-gradient(0deg,#2b2b2b 0 2px,#c8c8c8 2px 12px)',
+    patch: { A: { in1: 'picture', size: 100, zoom: 0, spin: 0, trails: 0, color: 0, blur: 0 } },
+    blocks: { ...window.PhosphorBlocks.RECIPES['Stone relief'], blkAmt: 100 } },
+  { name: 'Block city', after: 'Raise Viewpoint for taller-looking towers, or turn on Grey stone for a plain stone city.',
+    text: 'A feedback tunnel turned into a city of colored towers that lean out from the middle and jump with the music.',
+    how: 'SHAPE · ZOOM IN · TRAILS · BLOCKS: SKYLINE',
+    sw: 'linear-gradient(135deg,#ff5fc8 0 25%,#3bd1ff 25% 50%,#8b1ab8 50% 75%,#ffd27a 75%)',
+    patch: { A: { in1: 'shape', form: 3, size: 70, zoom: 10, spin: 6, trails: 80, color: 20, blur: 0 } },
+    blocks: { ...window.PhosphorBlocks.RECIPES.Skyline, blkAmt: 100 } },
   { name: 'Brushed picture', after: 'Pick another nature picture with ◀ ▶ under Picture, or try other recipes under Brushes.',
     text: 'The finished picture redrawn live in thick combed strokes that follow its own outlines.',
     how: 'PICTURE · WHOLE PICTURE AS STROKES',
@@ -9591,6 +9605,7 @@ function applyRecipe(r) {
   if (r.cloud) setCloud({ ...CLOUD_DEF, ...r.cloud });
   if (r.brush) setBrush({ ...BRUSH_DEF, ...r.brush });
   if (r.fwrap) setFw({ ...FW_DEF, fwTile: fwrap.fwTile, ...r.fwrap });
+  if (r.blocks) setBlk({ ...BLK_DEF, ...r.blocks });
   closeGuide();
   setEdit('A');
   // Start any device right here, inside the click, so the browser lets it ask for permission
@@ -9704,6 +9719,7 @@ function snapshot() {
     cloud: { ...cloud },
     brush: { ...brush },
     fwrap: { ...fwrap },
+    blocks: { ...blocks },
     ...(stackAll ? { stackAll: clone(stackAll) } : {}),
   };
 }
@@ -9851,6 +9867,8 @@ function loadPreset(pr, quiet) {
   setBrush(d.brush || { ...brush, bAmt: 0 });
   // Presets saved before the whole-picture wrap existed load with it off
   setFw(d.fwrap || { ...fwrap, fwAmt: 0 });
+  // Presets saved before Blocks existed load with them off
+  setBlk(d.blocks || { ...blocks, blkAmt: 0 });
   // The effect stacks it was saved with; a preset from before them gets stacks made from its settings
   stackAfterLoad(d);
   // Start any camera, screen or phone the preset uses, right here inside the click
@@ -12305,6 +12323,66 @@ function fwFinal(tex, dt, force) {
   return eng.run(fwSt.final, fwrap.fwEffOf === 1 ? null : tex, simW / simH, canvas.width, canvas.height, fwrap, dt,
     { effect: true, orig: tex, amt: fwrap.fwAmt / 100, music: { on: activeKeys().some((k) => reacts(k)), lvl: brushMus.lvl, hit: brushMus.hit } });
 }
+/* ================= blocks ================= */
+// The finished picture built out of stone blocks at different heights (js/blocks.js), a Whole picture effect: in the
+// Effect stack's Whole picture list, or in Classic after Fractal wrap and before Type art. Settings shared (blocks,
+// kept in presets), in the Blocks card. Neutral turns it off.
+const PBK = window.PhosphorBlocks;
+const BLK_KEY = 'phosphor-blocks-v1';
+const BLK_DEF = { ...PBK.DEFAULTS };
+const BLK_NUM = ['blkAmt', 'blkSize', 'blkDetail', 'blkDepth', 'blkView', 'blkShadow', 'blkRough'];
+const BLK_CHIP = { blkGrey: '#blkGrey', blkInvert: '#blkInvert', blkMusic: '#blkMusic' };
+const blocks = { ...BLK_DEF };
+const blkEls = {};
+for (const k of BLK_NUM) blkEls[k] = { el: $('#' + k), out: $('#' + k + 'Out') };
+const blkText = (k, v) => (k === 'blkAmt' ? (v === 0 ? 'OFF' : `${v}%`) : String(v));
+function cleanBlk(c) {
+  const out = { ...BLK_DEF };
+  if (!c || typeof c !== 'object') return out;
+  for (const k of BLK_NUM) if (Number.isFinite(c[k])) out[k] = clamp(Math.round(c[k]), 0, 100);
+  for (const k of Object.keys(BLK_CHIP)) if (typeof c[k] === 'boolean') out[k] = c[k];
+  return out;
+}
+function syncBlkUI() {
+  for (const [k, { el, out }] of Object.entries(blkEls)) { el.value = blocks[k]; fillTrack(el); out.textContent = blkText(k, blocks[k]); }
+  for (const [k, sel] of Object.entries(BLK_CHIP)) $(sel).setAttribute('aria-pressed', String(!!blocks[k]));
+}
+function saveBlk() { try { localStorage.setItem(BLK_KEY, JSON.stringify(blocks)); } catch (_) {} }
+function setBlk(c) { Object.assign(blocks, cleanBlk(c)); syncBlkUI(); saveBlk(); }
+for (const [k, { el, out }] of Object.entries(blkEls)) {
+  el.addEventListener('input', () => { blocks[k] = +el.value; fillTrack(el); out.textContent = blkText(k, blocks[k]); saveBlk(); });
+  el.addEventListener('dblclick', () => setBlk({ ...blocks, [k]: BLK_DEF[k] }));
+}
+for (const [k, sel] of Object.entries(BLK_CHIP)) $(sel).addEventListener('click', () => setBlk({ ...blocks, [k]: !blocks[k] }));
+for (const name of Object.keys(PBK.RECIPES)) {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.textContent = name;
+  b.addEventListener('click', () => { setBlk({ ...blocks, ...PBK.RECIPES[name], blkAmt: blocks.blkAmt > 0 ? blocks.blkAmt : 100 }); showOSD('BLOCKS', name.toUpperCase()); });
+  $('#blkRecipes').append(b);
+}
+$('#blkReset').addEventListener('click', () => setBlk({ ...BLK_DEF, blkAmt: blocks.blkAmt }));
+{ let saved = null; try { saved = JSON.parse(localStorage.getItem(BLK_KEY) || 'null'); } catch (_) {} Object.assign(blocks, cleanBlk(saved)); syncBlkUI(); }
+let blkEng = null, blkFailed = false;
+const blkSt = { final: null };
+function blkEngine() {
+  if (blkEng || blkFailed) return blkEng;
+  try { blkEng = PBK.create(gl); } catch (err) {
+    console.warn('Blocks could not start:', err);
+    blkFailed = true;
+    toast('The Blocks effect can’t run on this graphics card.');
+    return null;
+  }
+  return blkEng;
+}
+function blkFinal(tex, dt, force) {
+  if (!(blocks.blkAmt > 0) || force === false) { if (blkSt.final && blkEng) { blkEng.release(blkSt.final); blkSt.final = null; } return tex; }
+  const eng = blkEngine();
+  if (!eng) return tex;
+  if (!blkSt.final) blkSt.final = eng.state();
+  return eng.run(blkSt.final, tex, canvas.width, canvas.height, blocks, dt,
+    { amt: blocks.blkAmt / 100, music: { on: activeKeys().some((k) => reacts(k)), lvl: brushMus.lvl, hit: brushMus.hit } });
+}
+window.__plBlocks = { blocks, setBlk, ready: () => !!blkEng, failed: () => blkFailed };
 function fwTick() {
   if (!fwEng) return;
   for (const k of KEYS) if (fwSt[k] && !(fwUses(k) && loopOn(k))) { fwEng.release(fwSt[k]); fwSt[k] = null; }
@@ -16870,6 +16948,7 @@ function wholeActive(kind) {
   if (kind === 'cloud') return cloud.cAmt > 0 || activeKeys().some((k) => cloudUses(k));
   if (kind === 'brush') return brush.bAmt > 0 || activeKeys().some((k) => brushUses(k));
   if (kind === 'fwrap') return fwrap.fwAmt > 0 || activeKeys().some((k) => fwUses(k));
+  if (kind === 'blocks') return blocks.blkAmt > 0;
   return false;
 }
 // Where a loop's effect worked in Classic
@@ -16906,6 +16985,7 @@ function stackAllList() {
     if (wholeActive('cloud')) stackAll.push(STK.newItem('cloud', 'all', { auto: true }));
     if (wholeActive('brush')) stackAll.push(STK.newItem('brush', 'all', { auto: true }));
     if (wholeActive('fwrap')) stackAll.push(STK.newItem('fwrap', 'all', { auto: true }));
+    if (wholeActive('blocks')) stackAll.push(STK.newItem('blocks', 'all', { auto: true }));
     if (typeArt.tAmt > 0 && !typeArt.tInside) stackAll.push(STK.newItem('type', 'all', { auto: true }));
   }
   return stackAll;
@@ -16957,7 +17037,7 @@ function stackSync(now) {
   }
   let all = stackAllList();
   const wasAll = all;
-  for (const kind of ['grade', 'relief', 'type', 'cloud', 'brush', 'fwrap']) {
+  for (const kind of ['grade', 'relief', 'type', 'cloud', 'brush', 'fwrap', 'blocks']) {
     const it = stackFind(all, kind), act = wholeActive(kind);
     if (act && !anyWhere(kind)) {
       // Type art and Color grading set to work inside the loops in Classic come into each loop
@@ -17193,12 +17273,13 @@ function stackWholePass(src, kind) {
   return dst.tex;
 }
 function stackWhole(tex, dt) {
-  let out = tex, typed = false, dotted = false, brushed = false, wrapped = false;
+  let out = tex, typed = false, dotted = false, brushed = false, wrapped = false, blocked = false;
   for (const it of stackAllList()) {
     if (!it.on) continue;
     if (it.kind === 'cloud') { out = cloudFinal(out, dt, true); dotted = true; }
     else if (it.kind === 'brush') { out = brushFinal(out, dt, true); brushed = true; }
     else if (it.kind === 'fwrap') { out = fwFinal(out, dt, true); wrapped = true; }
+    else if (it.kind === 'blocks') { out = blkFinal(out, dt, true); blocked = true; }
     else if (it.kind === 'type') { out = typeFinal(out, true); typed = true; }
     else if (it.kind === 'grade') { if (gradeOn() && !seq.gradeOwned) out = stackWholePass(out, 'grade'); }
     else if (it.kind === 'relief') { if (reliefNow().rDepth > 0) out = stackWholePass(out, 'relief'); }
@@ -17211,6 +17292,7 @@ function stackWhole(tex, dt) {
   if (!dotted) cloudFinal(tex, dt, false);
   if (!brushed) brushFinal(tex, dt, false);
   if (!wrapped) fwFinal(tex, dt, false);
+  if (!blocked) blkFinal(tex, dt, false);
   if (!typed) typeFinal(tex, false);
   return out;
 }
@@ -17250,7 +17332,7 @@ function stackRows(kind) {
 }
 // The Classic hints that talk about Final Pass and Within Loops have no place in the stack
 for (const id of ['#gradeWhere', '#typeWhere']) { const n = $(id) && $(id).nextElementSibling; if (n && n.classList.contains('hint')) n.classList.add('stk-classic-hint'); }
-for (const id of ['gradeGroup', 'reliefGroup', 'typeGroup', 'cloudGroup', 'brushGroup', 'fwGroup']) $('#' + id).classList.add('classic-only');
+for (const id of ['gradeGroup', 'reliefGroup', 'typeGroup', 'cloudGroup', 'brushGroup', 'fwGroup', 'blkGroup']) $('#' + id).classList.add('classic-only');
 const MV_OPTS = (cur) => STK.MOVERS.map(([v, l]) => `<option value="${v}"${(cur || '') === v ? ' selected' : ''}>${v ? '∿ ' : ''}${escapeHTML(l)}</option>`).join('');
 const KEY_NAME = { zoom: 'Zoom', spin: 'Spin' };
 function stackFader(label, act, k, v, min = 0, max = 100) {
@@ -17394,6 +17476,7 @@ function stackStart(kind, zone) {
   else if (kind === 'cloud' && !(cloud.cAmt > 0)) setCloud({ ...cloud, cAmt: 80 });
   else if (kind === 'brush' && !(brush.bAmt > 0)) setBrush({ ...brush, bAmt: 85 });
   else if (kind === 'fwrap' && !(fwrap.fwAmt > 0)) setFw({ ...fwrap, fwAmt: 100 });
+  else if (kind === 'blocks' && !(blocks.blkAmt > 0)) setBlk({ ...blocks, blkAmt: 100 });
 }
 function stackStop(it, k) {
   if (STK.isLoopKind(it.kind)) {
@@ -17410,6 +17493,7 @@ function stackStop(it, k) {
   else if (it.kind === 'cloud') setCloud({ ...cloud, cAmt: 0 });
   else if (it.kind === 'brush') setBrush({ ...brush, bAmt: 0 });
   else if (it.kind === 'fwrap') setFw({ ...fwrap, fwAmt: 0 });
+  else if (it.kind === 'blocks') setBlk({ ...blocks, blkAmt: 0 });
   else if (it.kind === 'grade') setGrade(GRADE_DEF);
 }
 stkAdd.addEventListener('change', () => {
@@ -17875,7 +17959,7 @@ function frame() {
   eyeTick(now, dt, wA, wB);
   const shown = drawShapes(now) || comp;
   // Whole picture as dots, then Type art set to Final Pass types the finished picture, shapes and all
-  const finalTex = stackMode ? stackWhole(shown.tex, dt) : typeFinal(fwFinal(brushFinal(cloudFinal(shown.tex, dt), dt), dt));
+  const finalTex = stackMode ? stackWhole(shown.tex, dt) : typeFinal(blkFinal(fwFinal(brushFinal(cloudFinal(shown.tex, dt), dt), dt), dt));
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.viewport(0, 0, canvas.width, canvas.height);
