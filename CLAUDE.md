@@ -248,6 +248,13 @@ file don't rebuild the app.
    (`Sim`: `feasible`, `reserve`, `settle`, `tryTurn`); the simulation remembers (it isn't worked out afresh from the time).
    `node tests/machinery_check.cjs 3,5,8 12000` runs machines without a picture and fails on any overlap. Music: `ferroMus.bass` speeds it
    up for a loop that reacts. Check with `--shot "Clockwork"` (add `|click=#machColor [data-v='2']` or `|click=#machRoll` for others).
+4z22. **Blocks** (js/blocks.js = `window.PhosphorBlocks`; glue under "blocks" in js/app.js: settings `blocks` (`phosphor-blocks-v1`, in presets
+   as `blocks`), `blkFinal` after Fractal wrap and before Type art, stack kind `blocks` (Whole picture only, card `#blkGroup`)). The finished
+   picture as stone blocks at different heights: `prep` averages it into squares a quarter of a big block, `cells` (ping-ponged, so a block
+   keeps its size a little longer and doesn't flicker) picks big / half / quarter by the brightness spread (`blkDetail`), `render` walks each
+   pixel's line of sight (tilt + lean from the middle, `blkView`) to the first stone face, shades it from the top left with shadows
+   (`blkShadow`) and chipped bevels / grain (`blkRough`). Switches: Grey stone, Dark parts stick out, Music moves them (`brushMus`: level
+   lifts, hits jolt). Neutral turns it off. Check with `--shot "Stone blocks"` and `--shot "Block city"`.
 5. **Only test what the change touches.** A wording change needs only the safety check.
 6. **Don't wait for the site to go live.** Say "live in about a minute". If confirmation is really needed,
    make one check of the deploy run (the workspace can't fetch github.io itself):
