@@ -593,8 +593,16 @@
             </div>
             <div class="ctl">
               <div class="ctl-head"><label for="chaosMix" title="How many corners each hop is averaged over. One gives sharp, geometric fractals; more turns the picture into rings and cells, like something grown.">Corners averaged</label><output id="chaosMixOut" for="chaosMix"></output></div>
-              <input type="range" id="chaosMix" min="0" max="100" step="1" value="50">
+              <input type="range" id="chaosMix" min="0" max="100" step="1" value="30">
               <div class="ends"><span>Geometric</span><span>Organic</span></div>
+            </div>
+            <div class="ctl">
+              <span class="lbl" id="chaosWeightLbl" title="How the picked corners are combined. Plain averages them evenly (geometric rings and cells). Farthest weights toward the longest jumps (sharp star lines and frost caustics). Closest weights toward the shortest jumps (kaleidoscope lace).">Pull</span>
+              <div class="seg seg-3" id="chaosWeight" role="group" aria-labelledby="chaosWeightLbl">
+                <button data-v="0" aria-pressed="false">Plain</button>
+                <button data-v="1" aria-pressed="true">Farthest</button>
+                <button data-v="2" aria-pressed="false">Closest</button>
+              </div>
             </div>
             <div class="ctl">
               <div class="ctl-head"><label for="chaosJump" title="How far each hop goes. Soft lets the dots smear into each other; sharp pulls them into tight separate dots.">Hop</label><output id="chaosJumpOut" for="chaosJump"></output></div>
