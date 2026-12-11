@@ -1348,6 +1348,7 @@ function syncChaosUI(t) {
   const d3 = t.chaosDim === 1;
   $$('#chaosDim button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === (d3 ? 1 : 0))));
   $$('#chaosView button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === (t.chaosView | 0))));
+  $$('#chaosWeight button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === ((t.chaosWeight ?? PCH.DEFAULTS.chaosWeight) | 0))));
   $('#chaosViewRow').hidden = !d3;
   $('#chaosSolidRow').hidden = !d3;
   $('#chaosMandalaRow').hidden = !d3;
@@ -1421,6 +1422,12 @@ $$('#chaosView button').forEach((b) => b.addEventListener('click', () => {
   loops[edit].tgt.chaosView = +b.dataset.v;
   syncUI();
   showOSD('CHAOS GAME', '3D · ' + PCH.VIEWS[+b.dataset.v].toUpperCase());
+}));
+$$('#chaosWeight button').forEach((b) => b.addEventListener('click', () => {
+  takeOver('in1');
+  loops[edit].tgt.chaosWeight = +b.dataset.v;
+  syncUI();
+  showOSD('CHAOS GAME', 'PULL · ' + PCH.WEIGHTS[+b.dataset.v].toUpperCase());
 }));
 $('#chaosMandala').addEventListener('click', () => {
   takeOver('in1');
@@ -9486,11 +9493,11 @@ const RECIPES = [
     how: 'CHAOS GAME · 3D · TURNING · ICOSAHEDRON',
     sw: 'radial-gradient(circle at 50% 50%,#f0c040 0 5%,transparent 7%),conic-gradient(from 30deg,#140d02,#c8901c,#140d02,#c8901c,#140d02,#c8901c,#140d02)',
     patch: { A: { in1: 'chaos', chaosDim: 1, chaosView: 0, chaosSides: 9, chaosMix: 30, chaosJump: 50, chaosDeep: 20, chaosMove: 40, chaosColor: 9, chaosDrift: true, size: 100, zoom: 0, spin: 0, trails: 20, color: 0, blur: 0 } } },
-  { name: 'Dot mandala', after: 'Under Chaos game, slide Corners averaged from Geometric to Organic, or press New pattern for one you haven’t seen. Play music with React to sound listening and the bass pulls the dots into bright knots.',
-    text: 'The chaos game: dots hopping towards corners picked at random draw a mandala of rings and cells that slowly morphs, with soft echoes behind it.',
-    how: 'CHAOS GAME · 12 CORNERS · TRAILS 25',
-    sw: 'radial-gradient(circle at 50% 50%,#33ffcc 0 4%,transparent 6%),repeating-radial-gradient(circle at 50% 50%,#05040a 0 6%,#247aeb 7% 9%,#05040a 10% 13%,#c7260d 14% 15%)',
-    patch: { A: { in1: 'chaos', chaosSides: 12, chaosMix: 50, chaosJump: 50, chaosDeep: 30, chaosMove: 40, chaosColor: 0, size: 100, zoom: 0, spin: 0, trails: 25, color: 0, blur: 0 } } },
+  { name: 'Dot mandala', after: 'Under Chaos game, switch Pull between Farthest (sharp caustics), Closest (lace) and Plain (cells), or press New pattern for one you haven’t seen. Play music with React to sound listening and the bass pulls the dots into bright knots.',
+    text: 'The chaos game: razor-sharp dots hopping towards corners picked at random carve a crisp geometric mandala of star lines and frost caustics.',
+    how: 'CHAOS GAME · 6 CORNERS · FARTHEST',
+    sw: 'radial-gradient(circle at 50% 50%,#021a45 0 12%,#47d1f0 14% 26%,#e6fcff 28% 36%,#052254 40% 52%,transparent 58%)',
+    patch: { A: { in1: 'chaos', chaosSides: 6, chaosMix: 30, chaosJump: 50, chaosDeep: 0, chaosMove: 35, chaosColor: 6, chaosWeight: 1, size: 100, zoom: 0, spin: 0, trails: 0, color: 0, blur: 0 } } },
   { name: 'Clockwork', after: 'Under Machinery, pick a set of colors, slide Speed, or press New machine for a different build. With React to sound listening, the bass hurries it along.',
     text: 'A machine of blocks that keeps rebuilding itself: modules ride to new places and dock, arms push out, pistons and shuttles work away, and nothing ever passes through anything else. Soft echoes trail behind.',
     how: 'MACHINERY · ORCHID · TRAILS 30',
